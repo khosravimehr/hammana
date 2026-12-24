@@ -109,7 +109,7 @@ let step = 0;
     // Public pages, desktop and mobile
     await page.setViewport({ width: 1280, height: 900, isMobile: false });
     await go('/');
-    await expectText('آشنایی محترمانه', 'home');
+    await expectText('هم‌مانا چگونه به شناخت بهتر کمک می‌کند؟', 'home');
     await shot('home-desktop');
     await mobileShot('/', 'home-mobile');
     await mobileShot('/terms', 'terms-mobile');

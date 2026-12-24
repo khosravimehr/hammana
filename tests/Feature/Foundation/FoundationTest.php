@@ -49,6 +49,13 @@ class FoundationTest extends TestCase
         $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
     }
 
+    public function test_home_headline_uses_the_escaped_site_slogan(): void
+    {
+        $slogan = 'انتخاب آگاهانه & شناخت بهتر';
+        app(Settings::class)->set('site.tagline', $slogan);
+        $this->get('/')->assertOk()->assertSee('>'.e($slogan).'</h1>', false);
+    }
+
     public function test_settings_defaults_overrides_and_validation(): void
     {
         $settings = app(Settings::class);

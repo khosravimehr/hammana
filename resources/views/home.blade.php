@@ -1,74 +1,80 @@
 <x-layouts.public>
-    {{-- Hero --}}
-    <section class="relative overflow-hidden">
-        <div aria-hidden="true" class="pointer-events-none absolute -top-40 -left-32 size-[34rem] rounded-full border-[4rem] border-gold-300/15"></div>
-        <div aria-hidden="true" class="pointer-events-none absolute -top-16 left-40 hidden size-[22rem] rounded-full border-[3rem] border-brand-300/15 md:block"></div>
-
-        <div class="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-20 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:pt-20">
-            <div>
-                <p class="inline-flex items-center gap-2 rounded-full bg-gold-100 px-3 py-1 text-sm font-semibold text-gold-800"><x-ui.icon name="shield" class="size-4"/>اعضای احرازهویت‌شده، گفت‌وگوی محرمانه</p>
-                <h1 class="mt-5 text-4xl leading-[1.45] font-extrabold text-stone-900 sm:text-5xl sm:leading-[1.4]">
-                    آشنایی محترمانه،<br><span class="text-brand-700">با نیت ازدواج.</span>
-                </h1>
-                <p class="mt-5 max-w-xl text-lg leading-9 text-stone-600">
-                    هم‌مانا به شما کمک می‌کند همراهی هم‌سو برای زندگی مشترک پیدا کنید؛ با پرسشنامه سازگاری، درخواست آشنایی کنترل‌شده و حفظ کامل حریم خصوصی.
-                </p>
-                <div class="mt-8 flex flex-wrap gap-3">
-                    <x-ui.button :href="route('register')" size="lg">ثبت‌نام رایگان</x-ui.button>
-                    <x-ui.button :href="route('login')" variant="secondary" size="lg">ورود به حساب</x-ui.button>
-                </div>
+    @php
+        $slogan = trim((string) setting('site.tagline'));
+        $start = auth()->user()?->homeRoute() ?? route('register');
+        $action = auth()->check() ? 'رفتن به پیشخوان' : 'ثبت‌نام رایگان';
+    @endphp
+    <section class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:py-20">
+        <div class="min-w-0">
+            <p class="mb-4 flex items-center gap-3 font-semibold text-brand-700">
+                <span class="h-0.5 w-10 bg-gold-400"></span>هم‌مانا برای آشنایی با هدف ازدواج
+            </p>
+            <h1 class="text-4xl leading-normal font-black text-brand-950 [overflow-wrap:anywhere] sm:text-5xl sm:leading-normal">{{ $slogan !== '' ? $slogan : 'از شناخت خود تا انتخاب همسر' }}</h1>
+            <p class="mt-5 text-lg leading-9 text-stone-700">
+                از زندگی مشترک چه می‌خواهید؟ در هم‌مانا از ارزش‌ها و برنامه‌هایتان می‌گویید، با افرادی که به خواسته‌های شما نزدیک‌ترند آشنا می‌شوید و با رضایت دوطرفه گفت‌وگو را آغاز می‌کنید.
+            </p>
+            <div class="mt-7 flex flex-wrap items-center gap-5">
+                <x-ui.button :href="$start" size="lg">{{ $action }}</x-ui.button>
+                <a href="#features" class="font-semibold text-brand-700 hover:underline">امکانات هم‌مانا ↓</a>
             </div>
+        </div>
 
-            <div class="card relative p-6 sm:p-8">
-                <p class="text-sm font-bold text-gold-700">چرا هم‌مانا؟</p>
-                <ul class="mt-5 space-y-5">
-                    @foreach ([
-                        ['shield', 'هویت واقعی', 'پیش از ارسال هر درخواست آشنایی، هویت و مالکیت شماره موبایل عضو استعلام می‌شود.'],
-                        ['eye-off', 'حریم خصوصی', 'شماره تماس، کد ملی و اطلاعات هویتی شما به هیچ عضوی نمایش داده نمی‌شود.'],
-                        ['heart', 'آشنایی دوطرفه', 'گفت‌وگو فقط وقتی آغاز می‌شود که هر دو طرف درخواست را پذیرفته باشند.'],
-                        ['users', 'همراهی مشاور', 'در صورت تمایل، با رضایت شما، مرکز مشاوره معتبر در کنار شماست.'],
-                    ] as [$icon, $title, $text])
-                        <li class="flex gap-4">
-                            <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700"><x-ui.icon :name="$icon" class="size-6"/></span>
-                            <div>
-                                <p class="font-bold text-stone-900">{{ $title }}</p>
-                                <p class="mt-1 text-sm leading-7 text-stone-600">{{ $text }}</p>
-                            </div>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
+        <div class="relative isolate overflow-hidden rounded-3xl bg-brand-900 p-6 text-white sm:p-10">
+            <div aria-hidden="true" class="absolute -top-20 -left-20 -z-10 size-64 rounded-full border border-gold-200/30"></div>
+            <div aria-hidden="true" class="absolute -top-12 -left-10 -z-10 size-64 rounded-full border border-brand-200/30"></div>
+            <h2 class="text-2xl leading-relaxed font-bold text-gold-200">چرا دیدگاه مشترک در انتخاب همسر مهم است؟</h2>
+            <p class="mt-4 leading-8">
+                شاید هر دو بگویید «خانواده برایم مهم است». برای یکی، این جمله یعنی نزدیک پدر و مادر زندگی کردن و برای دیگری، یعنی وقت گذاشتن برای همسر و فرزندان. وقتی از زندگی روزمره حرف می‌زنید، معنای این شباهت‌ها روشن‌تر می‌شود.
+            </p>
+            <p class="mt-4 leading-8">
+                برای ساختن آینده‌ای مشترک لازم نیست در همه‌چیز هم‌نظر باشید. مهم این است که بدانید در چه ارزش‌هایی هم‌سو هستید و وقتی درباره فرزندآوری، کار یا شیوه خرج کردن اختلاف دارید، چطور به تصمیمی می‌رسید که هر دو با آن راحت باشید.
+            </p>
         </div>
     </section>
 
-    {{-- How it works --}}
-    <section class="border-y border-stone-200/70 bg-white">
-        <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-            <h2 class="text-center text-2xl font-extrabold text-stone-900 sm:text-3xl">هم‌مانا چگونه کار می‌کند؟</h2>
-            <ol class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <section id="features" class="scroll-mt-16 border-y border-stone-200 bg-white">
+        <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
+            <h2 class="text-2xl font-bold text-brand-950 sm:text-3xl">هم‌مانا چگونه به شناخت بهتر کمک می‌کند؟</h2>
+            <div class="mt-10 grid gap-9 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ([
-                    ['ثبت‌نام', 'با شماره موبایل ثبت‌نام کنید؛ تکمیل پروفایل را با فرصت انجام دهید.'],
-                    ['پرسشنامه', 'به پرسش‌های سازگاری پاسخ دهید تا پیشنهادهای هم‌سوتری ببینید.'],
-                    ['درخواست آشنایی', 'پس از احراز هویت، برای عضو مورد نظر درخواست آشنایی بفرستید.'],
-                    ['گفت‌وگو', 'با پذیرش دوطرفه، گفت‌وگوی امن و محرمانه آغاز می‌شود.'],
-                ] as $i => [$title, $text])
-                    <li class="rounded-(--radius-card) bg-sand-50 p-6">
-                        <span class="grid size-10 place-items-center rounded-full bg-gold-400 font-extrabold text-stone-900">{{ fa_num($i + 1) }}</span>
-                        <p class="mt-4 font-bold text-stone-900">{{ $title }}</p>
-                        <p class="mt-2 text-sm leading-7 text-stone-600">{{ $text }}</p>
-                    </li>
+                    ['heart', 'خواسته‌هایتان را روشن کنید', 'پرسشنامه را به‌تدریج تکمیل کنید. از سبک زندگی و باورهای خود بگویید و جداگانه مشخص کنید از همسر آینده‌تان چه انتظاری دارید.'],
+                    ['users', 'شباهت‌ها و تفاوت‌ها را ببینید', 'پاسخ‌های خود و طرف مقابل را مقایسه کنید. تفاوت در موضوعی مثل فرزندآوری می‌تواند نقطه شروع یک گفت‌وگوی مهم باشد.'],
+                    ['shield', 'با هویت تأییدشده درخواست بدهید', 'پیش از ارسال درخواست آشنایی، اطلاعات هویتی و مالکیت شماره موبایل شما بررسی می‌شود. انتخاب اینکه به چه کسی درخواست بدهید با شماست.'],
+                    ['chat', 'با رضایت دوطرفه صحبت کنید', 'وقتی درخواست آشنایی پذیرفته شد، می‌توانید در هم‌مانا پیام بدهید. شماره تماس شما به‌طور خودکار در اختیار طرف مقابل قرار نمی‌گیرد.'],
+                    ['eye-off', 'خانواده را به انتخاب خود همراه کنید', 'اگر به یکی از اعضای خانواده دسترسی بدهید، می‌تواند خلاصه‌ای محدود از پروفایل کسی را ببیند که برایتان درخواست آشنایی فرستاده است.'],
+                    ['academic-cap', 'از مشاور کمک بگیرید', 'مشاوران را بر اساس تخصص و محل فعالیت بررسی کنید. از میان زمان‌های آزاد و روش‌های ارائه‌شده، برای جلسه حضوری یا آنلاین درخواست نوبت بدهید.'],
+                ] as [$icon, $title, $description])
+                    <article>
+                        <span class="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-700"><x-ui.icon :name="$icon" class="size-6"/></span>
+                        <h3 class="mt-4 text-lg font-bold text-brand-900">{{ $title }}</h3>
+                        <p class="mt-2 leading-8 text-stone-600">{{ $description }}</p>
+                    </article>
                 @endforeach
-            </ol>
+            </div>
         </div>
     </section>
 
-    {{-- Closing CTA --}}
-    <section class="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
-        <div class="relative overflow-hidden rounded-(--radius-card) bg-brand-900 px-6 py-12 text-center text-white sm:px-12">
-            <div aria-hidden="true" class="pointer-events-none absolute -right-20 -bottom-24 size-72 rounded-full border-[2.5rem] border-gold-400/15"></div>
-            <h2 class="relative text-2xl font-extrabold sm:text-3xl">آغاز یک آشنایی جدی و محترمانه</h2>
-            <p class="relative mx-auto mt-3 max-w-xl leading-8 text-brand-100">ثبت‌نام رایگان است و تکمیل پروفایل را هر وقت آماده بودید انجام می‌دهید.</p>
-            <x-ui.button :href="route('register')" variant="gold" size="lg" class="relative mt-7">همین حالا ثبت‌نام کنید</x-ui.button>
+    <section class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:py-16">
+        <h2 class="mb-5 text-2xl font-bold text-brand-950">پیش از شروع شاید بپرسید</h2>
+        @foreach ([
+            'چطور اولین پیشنهادها را ببینم؟' => 'با شماره موبایل ثبت‌نام کنید، اطلاعات پروفایلتان را تکمیل کنید و به پرسش‌های سازگاری پاسخ دهید. سپس در پیشخوان، پیشنهادهای آشنایی را بررسی کنید.',
+            'امتیاز سازگاری چه معنایی دارد؟' => 'این امتیاز نشان می‌دهد پاسخ‌ها و انتظارات شما تا چه اندازه با هم هماهنگ‌اند. هیچ امتیازی موفقیت ازدواج را تضمین نمی‌کند. درباره موضوعاتی که برایتان مهم است بیشتر گفت‌وگو کنید.',
+            'چه زمانی از اعتبار آشنایی من کم می‌شود؟' => 'دیدن پیشنهادها اعتباری مصرف نمی‌کند. با ارسال درخواست، یک اعتبار از فرستنده و با پذیرش آن، یک اعتبار از پذیرنده کم می‌شود. اگر درخواست در انتظار پاسخ را لغو کنید یا زمان آن تمام شود، اعتبارتان برمی‌گردد.',
+            'دعوت از دوستان چگونه به حساب می‌آید؟' => 'پس از احراز هویت می‌توانید دوستانتان را دعوت کنید. هر دعوت زمانی به حساب می‌آید که دوستتان از طریق دعوت شما عضو شود، پروفایلش را تکمیل کند و احراز هویت شود. شرایط پاداش را در صفحه دعوت از دوستان ببینید.',
+        ] as $question => $answer)
+            <details class="group border-b border-stone-200">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-5 font-semibold text-brand-800">
+                    {{ $question }}<span aria-hidden="true" class="text-2xl group-open:rotate-45">+</span>
+                </summary>
+                <p class="pb-5 leading-8 text-stone-700">{{ $answer }}</p>
+            </details>
+        @endforeach
+    </section>
+    <section class="mx-auto max-w-6xl px-4 sm:px-6">
+        <div class="rounded-3xl bg-brand-900 px-6 py-10 text-center text-white">
+            <h2 class="text-2xl leading-relaxed font-bold">از آنچه برایتان مهم است شروع کنید</h2>
+            <p class="mt-2 leading-8 text-brand-100">برای تکمیل پروفایل و پاسخ به پرسش‌ها به خودتان فرصت بدهید.</p>
+            <x-ui.button :href="$start" variant="gold" size="lg" class="mt-6">{{ $action }}</x-ui.button>
         </div>
     </section>
 </x-layouts.public>

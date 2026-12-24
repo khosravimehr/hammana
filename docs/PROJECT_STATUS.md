@@ -1,5 +1,7 @@
 # Takeover audit · 2026-12-19
 
+Public homepage · 2026-12-24 · COMPLETE for Persian feature copy and settings-driven headline. Verified with FoundationTest and Chrome at 390 and 1280 px.
+
 Family summaries now include accepted and active incoming introductions after the original reply deadline. Verified the local family page renders the expected requester without their mobile number.
 
 2026-12-24 · Family access restored to read-only. The introductions section shows five limited fields for eligible pending incoming requests. Tests cover permissions, expiry, blocked senders, revocation and privacy.

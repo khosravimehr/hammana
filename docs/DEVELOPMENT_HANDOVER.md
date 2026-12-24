@@ -1,5 +1,7 @@
 # Development handover · 2026-12-19
 
+2026-12-24 · Updated resources/views/home.blade.php with the escaped site.tagline headline, a passage on shared perspectives in marriage, feature descriptions and FAQs. Blank slogans use a Persian fallback. No schema or configuration changes. FoundationTest passed (11 tests, 77 assertions), npm run build passed and node scripts/check-home.cjs passed against the local preview. The general browser smoke script now checks stable homepage copy independently of the configured slogan.
+
 FamilyService::incomingProfiles now includes accepted incoming introductions. The reply deadline only filters pending requests. FamilyHome counts exclude overdue pending requests. Confirmed one eligible profile in the read-only local preview and verified the Livewire render. FamilyTest and IntroductionTest passed 25 tests with 191 assertions.
 
 2026-12-24 · Replaced the meeting invitation flow with FamilyService::incomingProfiles and the existing introductions permission on FamilyHome. No migration needed. The unused family_meetings table and migration entry from the earlier local preview were left intact to preserve data. The introduction dashboard and credit flow remain unchanged.
