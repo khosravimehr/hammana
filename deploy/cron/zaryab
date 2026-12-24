@@ -1,0 +1,14 @@
+# hammana cron: /etc/cron.d/zaryab  (root-owned, mode 0644; the sixth field is the user)
+# MAILTO receives output only when a command prints something (health prints only on failure).
+MAILTO=ops@zaryab.example.ir
+SHELL=/bin/bash
+
+# Laravel scheduler: identity retries, request expiry, credit expiry, payment reconciliation,
+# referrals, membership reminders, account purge, retention prune and the health heartbeat.
+* * * * * zaryab cd /var/www/zaryab && php artisan schedule:run >> /dev/null 2>&1
+
+# Health alert: database, cache, storage, scheduler/worker heartbeats, queue backlog, disk.
+*/5 * * * * zaryab cd /var/www/zaryab && php artisan zaryab:health --quiet-ok
+
+# Nightly backup at 02:30 Tehran time (database with triggers + private photos), 14 days kept.
+30 2 * * * zaryab /var/www/zaryab/scripts/backup.sh >> /var/log/zaryab/backup.log 2>&1

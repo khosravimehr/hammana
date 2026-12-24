@@ -1,0 +1,22 @@
+# hammana MySQL 8 settings: /etc/mysql/mysql.conf.d/zaryab.cnf  (then: systemctl restart mysql)
+[mysqld]
+# Never reachable from the internet (also block 3306/33060 in the firewall).
+bind-address = 127.0.0.1
+mysqlx-bind-address = 127.0.0.1
+
+character-set-server = utf8mb4
+collation-server = utf8mb4_unicode_ci
+
+# The migrations create append-only triggers on ledgers and the audit log; with binary
+# logging on (the default) a non-SUPER user needs this (error 1419 otherwise).
+log_bin_trust_function_creators = 1
+binlog_expire_logs_seconds = 604800
+
+# Dedicated 2 GB VPS shared with PHP: ~40% of RAM for InnoDB. Raise with the server.
+innodb_buffer_pool_size = 768M
+innodb_flush_log_at_trx_commit = 1
+max_connections = 100
+
+slow_query_log = 1
+slow_query_log_file = /var/log/mysql/zaryab-slow.log
+long_query_time = 1

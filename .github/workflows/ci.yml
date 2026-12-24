@@ -1,0 +1,66 @@
+# hammana CI: code style, front-end build, the full test suite on MySQL 8 and on SQLite,
+# and the multi-process concurrency suite. Mirrors what docs/TESTING.md runs locally.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: zaryab_test
+          MYSQL_USER: zaryab
+          MYSQL_PASSWORD: secret
+          MYSQL_ROOT_PASSWORD: root
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot --silent"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+        ports: ["3306:3306"]
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USERNAME: zaryab
+      DB_PASSWORD: secret
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: MySQL setting for the append-only triggers
+        run: mysql -h 127.0.0.1 -uroot -proot -e "SET GLOBAL log_bin_trust_function_creators = 1;"
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, pdo_sqlite, intl, gd, bcmath, mbstring
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist
+          npm ci --no-audit --no-fund
+          npm run build
+          cp .env.example .env
+          sed -i 's/^APP_ENV=production/APP_ENV=local/; s/^SMS_DRIVER=.*/SMS_DRIVER=fake/; s/^PAYMENT_DRIVER=.*/PAYMENT_DRIVER=fake/; s/^IDENTITY_A_DRIVER=.*/IDENTITY_A_DRIVER=fake/; s/^IDENTITY_B_DRIVER=.*/IDENTITY_B_DRIVER=fake/' .env
+          php artisan key:generate
+
+      - name: Code style
+        run: vendor/bin/pint --test
+
+      - name: Tests (MySQL)
+        run: php artisan test
+
+      - name: Tests (SQLite)
+        run: DB_CONNECTION=sqlite DB_DATABASE=:memory: php artisan test
+
+      - name: Concurrency (MySQL, multi-process)
+        run: php artisan test --testsuite=Concurrency

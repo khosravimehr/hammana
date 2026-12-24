@@ -1,0 +1,77 @@
+# hammana with Docker Compose (optional; the primary guide is the plain VPS setup).
+# docs/DEPLOYMENT.md §12:  cp .env.example .env  (DB_HOST=mysql, APP_DOMAIN, ACME_EMAIL, secrets)
+#   docker compose build && docker compose up -d mysql
+#   docker compose run --rm app php artisan migrate --force && docker compose run --rm app php artisan db:seed --force
+#   docker compose up -d
+# MySQL has no published port; data, photos and certificates live in named volumes.
+services:
+  app:
+    build: { context: ., dockerfile: docker/Dockerfile, target: app }
+    image: zaryab-app
+    env_file: .env
+    command: ["app"]
+    volumes:
+      - storage:/var/www/zaryab/storage
+    depends_on:
+      mysql: { condition: service_healthy }
+    restart: unless-stopped
+
+  worker:
+    image: zaryab-app
+    env_file: .env
+    command: ["worker"]
+    volumes:
+      - storage:/var/www/zaryab/storage
+    depends_on: [app]
+    restart: unless-stopped
+    stop_grace_period: 90s
+
+  scheduler:
+    image: zaryab-app
+    env_file: .env
+    command: ["scheduler"]
+    volumes:
+      - storage:/var/www/zaryab/storage
+    depends_on: [app]
+    restart: unless-stopped
+
+  web:
+    build: { context: ., dockerfile: docker/Dockerfile, target: web }
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?set APP_DOMAIN in .env}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [app]
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.4
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --log-bin-trust-function-creators=1
+      - --innodb-buffer-pool-size=768M
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+  storage:
+  caddy_data:
+  caddy_config:

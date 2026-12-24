@@ -1,0 +1,125 @@
+@import 'vazirmatn/Vazirmatn-Variable-font-face.css';
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+@source '../../app/**/*.php';
+
+/*
+ * hammana design tokens.
+ * brand: deep teal, for trust and calm. gold: زر (gold), the warm accent of the name.
+ * sand: warm neutral surfaces. Text uses stone (warm grey).
+ */
+@theme {
+    --font-sans: 'Vazirmatn', ui-sans-serif, system-ui, Tahoma, sans-serif;
+
+    --color-brand-50: #eff8f6;
+    --color-brand-100: #d6eee9;
+    --color-brand-200: #afdcd3;
+    --color-brand-300: #7ec3b7;
+    --color-brand-400: #4fa597;
+    --color-brand-500: #31897b;
+    --color-brand-600: #246e63;
+    --color-brand-700: #1f5951;
+    --color-brand-800: #1c4843;
+    --color-brand-900: #193d39;
+    --color-brand-950: #0b2421;
+
+    --color-gold-50: #fdf8ec;
+    --color-gold-100: #f8ecca;
+    --color-gold-200: #f1d790;
+    --color-gold-300: #e9bd57;
+    --color-gold-400: #e2a733;
+    --color-gold-500: #cf8a1f;
+    --color-gold-600: #b26a18;
+    --color-gold-700: #8e4e18;
+    --color-gold-800: #753f1a;
+    --color-gold-900: #633519;
+
+    --color-sand-50: #fcfaf6;
+    --color-sand-100: #f6f1e8;
+    --color-sand-200: #ebe2d3;
+    --color-sand-300: #dccdb5;
+
+    --radius-card: 1.25rem;
+    --shadow-card: 0 1px 2px rgb(28 25 23 / 0.04), 0 4px 16px -4px rgb(28 25 23 / 0.08);
+    --shadow-raised: 0 2px 4px rgb(28 25 23 / 0.05), 0 12px 32px -8px rgb(28 25 23 / 0.16);
+}
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+        font-feature-settings: 'ss01';
+    }
+
+    body {
+        @apply bg-sand-50 text-stone-800 antialiased;
+    }
+
+    ::selection {
+        @apply bg-gold-200 text-stone-900;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    /* Numbers typed into LTR inputs (mobile, codes) keep RTL page flow intact. */
+    input[dir='ltr'] {
+        text-align: right;
+    }
+
+    input[dir='ltr']:placeholder-shown {
+        direction: rtl;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-brand-500;
+    }
+}
+
+@utility card {
+    @apply rounded-(--radius-card) border border-stone-200/70 bg-white shadow-(--shadow-card);
+}
+
+@utility field {
+    @apply block w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-[0.95rem] text-stone-900 shadow-xs transition placeholder:text-stone-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 focus:outline-none disabled:cursor-not-allowed disabled:bg-stone-100;
+}
+
+@utility field-invalid {
+    @apply border-red-400 focus:border-red-500 focus:ring-red-500/15;
+}
+
+@utility prose-legal {
+    @apply leading-8 text-stone-700;
+
+    & h1, & h2, & h3 {
+        @apply mt-8 mb-3 font-bold text-stone-900;
+    }
+
+    & h2 {
+        @apply text-xl;
+    }
+
+    & h3 {
+        @apply text-lg;
+    }
+
+    & p {
+        @apply my-3;
+    }
+
+    & ul {
+        @apply my-3 list-disc ps-6;
+    }
+
+    & ol {
+        @apply my-3 list-decimal ps-6;
+    }
+
+    & a {
+        @apply text-brand-700 underline underline-offset-4;
+    }
+}
