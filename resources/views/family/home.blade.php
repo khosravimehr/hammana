@@ -29,6 +29,20 @@
                             <div><p class="text-2xl font-extrabold text-brand-800">{{ fa_num($data['introductions']['outgoing']) }}</p><p class="text-xs text-stone-500">ارسالی در انتظار</p></div>
                             <div><p class="text-2xl font-extrabold text-emerald-700">{{ fa_num($data['introductions']['accepted']) }}</p><p class="text-xs text-stone-500">آشنایی فعال</p></div>
                         </div>
+                        @if ($data['introductions']['profiles'])
+                            <h3 class="mt-5 border-t border-stone-100 pt-4 text-sm font-bold">خلاصه پروفایل فرستندگان درخواست آشنایی</h3>
+                            <p class="mt-1 text-xs leading-6 text-stone-500">درخواست‌های دریافتی در انتظار و آشنایی‌های فعالی که با درخواست طرف مقابل شروع شده‌اند.</p>
+                            <ul class="mt-3 grid gap-3 sm:grid-cols-2">
+                                @foreach ($data['introductions']['profiles'] as $sender)
+                                    <li class="rounded-xl border border-stone-200 p-4">
+                                        <p class="font-semibold text-stone-900">{{ $sender['first_name'] }}</p>
+                                        <p class="mt-1 text-sm leading-7 text-stone-600">{{ collect([$sender['age'] ? fa_num($sender['age']).' ساله' : null, $sender['city'], $sender['education'], $sender['marital_status']])->filter()->join(' · ') }}</p>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @else
+                            <p class="mt-4 text-sm text-stone-500">در حال حاضر پروفایل قابل نمایشی از فرستندگان درخواست آشنایی وجود ندارد.</p>
+                        @endif
                     </x-ui.card>
                 @endif
                 @if ($data['answers'] !== null)

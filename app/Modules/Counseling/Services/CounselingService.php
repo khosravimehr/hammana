@@ -101,6 +101,7 @@ class CounselingService
         $this->assertMember($case, $member);
 
         DB::transaction(function () use ($case) {
+            $case->appointments()->whereNotNull('contact_shared_at')->update(['contact_shared_at' => null]);
             CounselingConsent::where('counseling_case_id', $case->id)->whereNull('revoked_at')->update(['revoked_at' => now()]);
             if ($case->status->isOpen() || $case->status === S::AwaitingConsent) {
                 $case->forceFill(['status' => S::Cancelled, 'status_note' => 'لغو رضایت توسط عضو'])->save();

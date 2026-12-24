@@ -1,5 +1,11 @@
 # Development handover · 2026-12-19
 
+FamilyService::incomingProfiles now includes accepted incoming introductions. The reply deadline only filters pending requests. FamilyHome counts exclude overdue pending requests. Confirmed one eligible profile in the read-only local preview and verified the Livewire render. FamilyTest and IntroductionTest passed 25 tests with 191 assertions.
+
+2026-12-24 · Replaced the meeting invitation flow with FamilyService::incomingProfiles and the existing introductions permission on FamilyHome. No migration needed. The unused family_meetings table and migration entry from the earlier local preview were left intact to preserve data. The introduction dashboard and credit flow remain unchanged.
+
+2026-12-24 · AppointmentService and the member and center Livewire screens now manage contact sharing. Apply 2026_12_24_000001_add_contact_sharing_to_counseling_appointments.php before serving these changes. Applied only to local preview and verified earlier records stayed private. Counseling tests passed on SQLite including revocation, center isolation and staff restrictions.
+
 2026-12-24 · CreditLedger and MyCredits implement member transfers on /credits. OtpService binds the credit_transfer purpose to a specific intent. The code is consumed before retryable ledger writes. Accounts are locked in ascending order. Each source lot creates a transfer_out entry paired with a transfer_in entry and a new lot retaining expiry. No migration. Deploy updated LotKind and TransactionType readers together before allowing writes. Verify SMS delivery in staging. The otp_credit_transfer template uses code, amount and last four digits, with the existing gateway text fallback when no provider template is mapped. CreditTransferTest passed 7 tests with 107 assertions including simulated recipient write failure. No live SMS or MySQL concurrency test.
 
 Admin verification regression results on 2026-12-24 — 349 SQLite memory tests passed with 3493 assertions. The final focused run passed 31 tests with 157 assertions. Live Zohal and interactive browser checks remain unverified.

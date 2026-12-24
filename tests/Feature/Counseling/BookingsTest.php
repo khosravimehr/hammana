@@ -3,7 +3,9 @@
 namespace Tests\Feature\Counseling;
 
 use App\Modules\Counseling\Enums\AppointmentStatus;
+use App\Modules\Counseling\Enums\CenterRole;
 use App\Modules\Counseling\Enums\ConsultationMethod as Method;
+use App\Modules\Counseling\Livewire\Center\Appointments;
 use App\Modules\Counseling\Livewire\Member\MyAppointments;
 use App\Modules\Counseling\Services\AppointmentService;
 use App\Modules\Counseling\Services\AvailabilityService;
@@ -40,15 +42,61 @@ class BookingsTest extends TestCase
         Livewire::test(\App\Modules\Counseling\Livewire\Member\CounselorBooking::class, ['counselor' => $person->id])
             ->set('method', 'online')->set('topic', 'other')
             ->call('pickDay', $start->toDateString())->call('pickSlot', $start->toDateTimeString())
+            ->assertSee('مدیر مرکز برای هماهنگی نوبت')->assertSee($member->mobile)
             ->call('book')->assertHasNoErrors()->assertRedirect(route('counseling.appointments'));
         $booking = \App\Modules\Counseling\Models\CounselingAppointment::sole();
+        Livewire::test(MyAppointments::class)->assertSee('توقف نمایش شماره تماس')->assertSee($member->mobile);
         Livewire::actingAs($this->ownerOf($center))->test(\App\Modules\Counseling\Livewire\Center\Appointments::class)
-            ->call('confirm', $booking->id)->set('tab', 'calendar')->assertHasNoErrors();
+            ->assertSee('tel:'.$member->mobile)->call('confirm', $booking->id)
+            ->set('tab', 'upcoming')->assertSee('tel:'.$member->mobile)
+            ->set('tab', 'calendar')->assertHasNoErrors();
         $this->assertSame(AppointmentStatus::Confirmed, $booking->refresh()->status);
         $this->expectException(ValidationException::class);
         app(ScheduleService::class)->addException($center, $person, [
             'kind' => 'closed', 'starts_at' => $start->toDateTimeString(), 'ends_at' => $start->addHour()->toDateTimeString(),
         ], $this->ownerOf($center));
+    }
+
+    public function test_booking_contact_is_scoped_revocable_and_hidden_for_earlier_bookings(): void
+    {
+        $start = $this->freezeClock()->addDays(3)->setTime(10, 0);
+        $center = $this->approvedCenter();
+        $member = $this->member();
+        $manager = $this->centerAccount($center, CenterRole::Manager);
+        $booking = app(AppointmentService::class)->book($member, $this->bookableCounselor($center), Method::Online, $start, null, null);
+        Livewire::actingAs($manager)->test(Appointments::class)->assertDontSee($member->mobile);
+        $this->assertThrows(
+            fn () => app(AppointmentService::class)->setContactSharing($this->member(), $booking->id, true),
+            \Illuminate\Database\Eloquent\ModelNotFoundException::class,
+        );
+        Livewire::actingAs($member)->test(MyAppointments::class)->call('setContactSharing', $booking->id, true)->assertHasNoErrors();
+        Livewire::actingAs($manager)->test(Appointments::class)->assertSee('tel:'.$member->mobile);
+        Livewire::actingAs($this->centerAccount($center, CenterRole::Staff))->test(Appointments::class)->assertDontSee($member->mobile);
+        Livewire::actingAs($this->ownerOf($this->approvedCenter('مرکز دیگر')))->test(Appointments::class)->assertDontSee($member->mobile);
+        Livewire::actingAs($member)->test(MyAppointments::class)->call('setContactSharing', $booking->id, false)->assertHasNoErrors();
+        Livewire::actingAs($manager)->test(Appointments::class)->assertDontSee($member->mobile);
+        $service = app(AppointmentService::class);
+        $service->setContactSharing($member, $booking->id, true);
+        $service->confirm($booking, $manager);
+        $this->travelTo($booking->refresh()->ends_at->copy()->addMinute());
+        Livewire::actingAs($manager)->test(Appointments::class)->set('tab', 'past')
+            ->assertSee($member->fullName())->assertDontSee($member->mobile);
+    }
+
+    public function test_revoking_case_access_or_cancelling_hides_contact(): void
+    {
+        $start = $this->freezeClock()->addDays(3)->setTime(10, 0);
+        $center = $this->approvedCenter();
+        $member = $this->member();
+        $service = app(AppointmentService::class);
+        $booking = $service->book($member, $this->bookableCounselor($center), Method::Online, $start, null, null, ['profile'], true);
+        $owner = $this->ownerOf($center);
+        $this->assertTrue($service->canSeeContact($owner, $booking));
+        Livewire::actingAs($member)->test(MyAppointments::class)->call('revoke', $booking->counseling_case_id);
+        $this->assertFalse($service->canSeeContact($owner, $booking->refresh()));
+        $service->setContactSharing($member, $booking->id, true);
+        $service->cancelByMember($booking, $member, 'تغییر برنامه');
+        $this->assertFalse($service->canSeeContact($owner, $booking->refresh()));
     }
 
     public function test_member_overlap_on_reschedule_leaves_the_original_slot_intact(): void

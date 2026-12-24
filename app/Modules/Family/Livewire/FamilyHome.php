@@ -43,8 +43,9 @@ class FamilyHome extends Component
                     ? app(AnswerPresenter::class)->visibleTo($memberId, 'consented')
                     : null,
                 'introductions' => $current->can('introductions') ? [
-                    'incoming' => IntroductionRequest::where(['recipient_id' => $memberId, 'status' => 'pending'])->count(),
-                    'outgoing' => IntroductionRequest::where(['sender_id' => $memberId, 'status' => 'pending'])->count(),
+                    'profiles' => $family->incomingProfiles(Auth::user(), $current->id),
+                    'incoming' => IntroductionRequest::where(['recipient_id' => $memberId, 'status' => 'pending'])->where('expires_at', '>', now())->count(),
+                    'outgoing' => IntroductionRequest::where(['sender_id' => $memberId, 'status' => 'pending'])->where('expires_at', '>', now())->count(),
                     'accepted' => IntroductionRequest::where('status', 'accepted')->where(fn ($q) => $q->where('sender_id', $memberId)->orWhere('recipient_id', $memberId))->count(),
                 ] : null,
             ];

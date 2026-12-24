@@ -325,8 +325,8 @@ These points are ambiguous in the specification. Each one is implemented with th
 52. **Message alerts**: at most one in-app notice per conversation every 10 minutes, and at most one SMS per conversation every 6 hours. The SMS never includes names or message text.
 53. **Family participation**:
     - **Who and how**: up to 3 relatives per member. A relative joins by proving the invited number with an OTP and gets a read-only "family" account without the member role, which signs in with mobile and password.
-    - **What can be shared**: the member chooses from profile, photo, *all* questionnaire answers (including preferences, so the member opts in explicitly) and request *counts*.
-    - **Never shared**: messages, identity data, contact details, and anything about the people in the member's introductions.
+    - **What can be shared**: the member chooses from profile, photo, *all* questionnaire answers (including preferences, so the member opts in explicitly) and introduction counts with limited summaries of incoming senders while pending or accepted and active.
+    - **Never shared**: messages, identity data, contact details, and requester details beyond first name, age, city, education and marital status.
     - **Ending it**: revoking takes effect immediately, and the relative can also leave. Every change is recorded in a history that can't be edited.
 54. **Counseling access**:
     - **Who can see a case**: the center manager and the assigned counselor, only while the member's consent for that case is active, and only the sections the member chose (profile and/or questionnaire). Counselors never see surname, contact or identity data, and they have no member search.

@@ -26,8 +26,18 @@ class CounselingAppointment extends Model
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
             'decided_at' => 'datetime',
+            'contact_shared_at' => 'datetime',
             'meeting_link' => 'encrypted',
         ];
+    }
+
+    public function contactWindowOpen(): bool
+    {
+        return match ($this->status) {
+            AppointmentStatus::Pending => $this->starts_at->isFuture(),
+            AppointmentStatus::Confirmed => $this->ends_at->isFuture(),
+            default => false,
+        };
     }
 
     public function member(): BelongsTo

@@ -80,8 +80,11 @@
                         @foreach ($scopes as $key => $label)
                             <label class="mt-1 flex items-start gap-2 text-sm"><input type="checkbox" wire:model="share" value="{{ $key }}" class="mt-1 size-4 rounded border-stone-300 text-brand-700">{{ $label }}</label>
                         @endforeach
-                        <p class="mt-2 text-xs leading-6 text-stone-500">نام شما و جزئیات نوبت برای مرکز نمایش داده می‌شود. شماره تماس و اطلاعات هویتی هرگز به اشتراک گذاشته نمی‌شود و اشتراک را هر زمان می‌توانید لغو کنید.</p>
+                        <p class="mt-2 text-xs leading-6 text-stone-500">اشتراک اطلاعات پروفایل اختیاری است و هر زمان می‌توانید آن را لغو کنید. کد ملی شما نمایش داده نمی‌شود.</p>
                     </fieldset>
+                    <x-ui.alert tone="info">
+                        با ثبت درخواست، نام و جزئیات نوبت شما برای مرکز نمایش داده می‌شود. مدیر مرکز برای هماهنگی نوبت، شماره تماس شما <bdi dir="ltr">{{ auth()->user()->mobile }}</bdi> را از زمان ثبت درخواست تا پایان جلسه می‌بیند. در «نوبت‌های من» می‌توانید نمایش شماره را متوقف کنید.
+                    </x-ui.alert>
                     <x-ui.button type="submit" block target="book" :disabled="$slot === ''">
                         {{ $slot !== '' ? 'درخواست نوبت '.fa_date(\Carbon\CarbonImmutable::parse($slot), 'l j F').' ساعت '.fa_num(\Carbon\CarbonImmutable::parse($slot)->format('H:i')) : 'یک زمان انتخاب کنید' }}
                     </x-ui.button>

@@ -135,7 +135,7 @@ Design baseline: [ARCHITECTURE.md](ARCHITECTURE.md). Each phase ends with migrat
   - **New notices**: payment succeeded, referral reward, new message, counseling updates, and a membership-expiry reminder (`memberships:remind`, daily, once per end date).
   - **SMS templates**: editable at `/admin/notification-templates` (`notifications.manage`) with placeholder validation and reset to default. OTP texts are excluded.
 - **Family participation** (`Family` module):
-  - **Setup**: the member invites up to 3 relatives by SMS (`/family-access`) and chooses what they see: profile, photo, questionnaire, request counts.
+  - **Setup**: the member invites up to 3 relatives by SMS (`/family-access`) and chooses what they see: profile, photo, questionnaire, request counts and limited incoming requester profiles.
   - **Joining**: the relative proves the invited mobile with an OTP (`/family/join/{token}`) and gets a read-only `family` account, or accepts with their existing account.
   - **Viewing**: the relative's page `/family` shows only the granted sections. The photo policy now allows relatives with the photo permission.
   - **Consent**: permission changes and revocation take effect immediately and are recorded in `family_permission_events`, which can't be edited.

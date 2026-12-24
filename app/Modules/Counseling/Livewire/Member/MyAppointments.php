@@ -42,6 +42,12 @@ class MyAppointments extends Component
         return CounselingCase::where('member_id', Auth::id())->findOrFail($id);
     }
 
+    public function setContactSharing(int $id, bool $share, AppointmentService $appointments): void
+    {
+        $appointments->setContactSharing(Auth::user(), $id, $share);
+        $this->notice = $share ? 'شماره تماس شما برای هماهنگی این نوبت در اختیار مدیر مرکز قرار گرفت.' : 'نمایش شماره تماس شما برای این نوبت متوقف شد.';
+    }
+
     public function askCancel(int $id): void
     {
         $this->cancelId = $this->mine($id)->id;

@@ -13,6 +13,16 @@
                     <div class="min-w-0">
                         <p class="font-bold text-stone-900">{{ $a->when() }}</p>
                         <p class="text-sm text-stone-600">{{ $a->counselor->displayName() }} · {{ $a->center->name }} · {{ $a->method->label() }}</p>
+                        @if ($a->contactWindowOpen())
+                            <div class="mt-2 text-sm leading-7">
+                                @if ($a->contact_shared_at)
+                                    <p>شماره تماس شما <bdi dir="ltr">{{ auth()->user()->mobile }}</bdi> برای هماهنگی این نوبت با مدیر مرکز به اشتراک گذاشته شده است.</p>
+                                    <button type="button" class="font-semibold text-red-700 underline" wire:click="setContactSharing({{ $a->id }}, false)">توقف نمایش شماره تماس</button>
+                                @else
+                                    <button type="button" class="font-semibold text-brand-700 underline" wire:confirm="شماره موبایل شما برای هماهنگی این نوبت در اختیار مدیر مرکز قرار بگیرد؟" wire:click="setContactSharing({{ $a->id }}, true)">اشتراک شماره تماس با مدیر مرکز</button>
+                                @endif
+                            </div>
+                        @endif
                         @if ($a->method->value === 'in_person' && $a->location_text)
                             <p class="mt-1 flex gap-1.5 text-sm text-stone-600"><x-ui.icon name="map-pin" class="mt-0.5 size-4 shrink-0"/>{{ $a->location_text }}</p>
                         @endif

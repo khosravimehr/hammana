@@ -5,6 +5,8 @@ namespace App\Modules\Family\Services;
 use App\Models\User;
 use App\Modules\Family\Models\FamilyParticipant;
 use App\Modules\Family\Models\FamilyPermissionEvent;
+use App\Modules\Introductions\Models\IntroductionRequest;
+use App\Modules\Members\Models\MemberProfile;
 use App\Modules\Notifications\Services\SmsService;
 use App\Support\Audit\AuditLogger;
 use App\Support\Iran\Mobile;
@@ -24,7 +26,7 @@ class FamilyService
         'profile' => 'اطلاعات پروفایل (سن، شهر، تحصیلات، شغل، معرفی)',
         'photo' => 'عکس پروفایل',
         'questionnaire' => 'پاسخ‌های پرسشنامه',
-        'introductions' => 'وضعیت کلی درخواست‌های آشنایی (فقط تعداد، بدون نام افراد)',
+        'introductions' => 'تعداد درخواست‌ها و مشخصات محدود فرستندگان درخواست‌های دریافتی در انتظار یا پذیرفته‌شده و فعال (نام کوچک، سن، شهر، تحصیلات و وضعیت تأهل)',
     ];
 
     public const MAX_ACTIVE = 3;
@@ -125,6 +127,36 @@ class FamilyService
             $this->event($participant, 'revoked', $actor);
         });
         $this->audit->log('family.revoked', $participant->member, ['participant_id' => $participant->id], $actor);
+    }
+
+    /** Only an active introduction grant can expose these five display fields. */
+    public function incomingProfiles(User $relative, int $participantId): array
+    {
+        $grant = FamilyParticipant::where(['user_id' => $relative->id, 'status' => 'active'])->find($participantId);
+        if (! $grant?->can('introductions') || ! $relative->isActive() || ! $relative->hasRole('family') || ! $grant->member->isActive()) {
+            return [];
+        }
+
+        $viewers = [$relative->id, $grant->member_id];
+        // The reply deadline only applies while the recipient is deciding.
+        $incoming = IntroductionRequest::select('sender_id')
+            ->where('recipient_id', $grant->member_id)
+            ->where(fn ($q) => $q->where('status', 'accepted')
+                ->orWhere(fn ($pending) => $pending->where('status', 'pending')->where('expires_at', '>', now())));
+
+        return MemberProfile::select(['user_id', 'birth_date', 'city_id', 'education', 'marital_status'])
+            ->with(['user:id,first_name', 'city:id,name'])
+            ->whereIn('user_id', $incoming)->whereNotIn('user_id', $viewers)
+            ->whereHas('user', fn ($q) => $q->where('status', 'active')->role('member'))
+            ->whereNotIn('user_id', DB::table('blocked_members')->select('blocked_user_id')->whereIn('user_id', $viewers))
+            ->whereNotIn('user_id', DB::table('blocked_members')->select('user_id')->whereIn('blocked_user_id', $viewers))
+            ->get()->map(fn (MemberProfile $profile) => [
+                'first_name' => $profile->user->first_name,
+                'age' => $profile->age(),
+                'city' => $profile->city?->name,
+                'education' => $profile->education?->label(),
+                'marital_status' => $profile->marital_status?->label(),
+            ])->all();
     }
 
     /** Active participations a relative can open. */

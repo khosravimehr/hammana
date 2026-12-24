@@ -135,10 +135,10 @@ class Appointments extends Component
         }
     }
 
-    public function render(AvailabilityService $availability)
+    public function render(AvailabilityService $availability, AppointmentService $appointments)
     {
         $center = $this->center();
-        $base = CounselingAppointment::with(['counselor', 'member'])->where('counseling_center_id', $center->id)
+        $base = CounselingAppointment::with(['counselor', 'member', 'center'])->where('counseling_center_id', $center->id)
             ->when($this->counselor !== '', fn ($q) => $q->where('counselor_id', (int) $this->counselor));
 
         $weekStart = CarbonImmutable::today()->subDays(\App\Modules\Counseling\Models\CounselorAvailability::weekdayOf(CarbonImmutable::today()))->addWeeks($this->week);
@@ -155,6 +155,7 @@ class Appointments extends Component
         return view('counseling.center.appointments', [
             'center' => $center,
             'appointments' => $list?->paginate(15),
+            'appointmentService' => $appointments,
             'counselors' => Counselor::where('counseling_center_id', $center->id)->orderBy('last_name')->get()->mapWithKeys(fn ($c) => [$c->id => $c->displayName()])->all(),
             'weekStart' => $weekStart,
             'calendar' => $this->tab === 'calendar' ? (clone $base)->whereIn('status', [A::Pending->value, A::Confirmed->value, A::Completed->value, A::NoShow->value])

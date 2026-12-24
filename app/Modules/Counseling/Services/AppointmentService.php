@@ -41,14 +41,14 @@ class AppointmentService
      *
      * @throws InvalidArgumentException('counselor'|'method'|'limit'|'slot'|'overlap')
      */
-    public function book(User $member, Counselor $counselor, ConsultationMethod $method, CarbonImmutable $start, ?CaseTopic $topic, ?string $note, array $share = []): CounselingAppointment
+    public function book(User $member, Counselor $counselor, ConsultationMethod $method, CarbonImmutable $start, ?CaseTopic $topic, ?string $note, array $share = [], bool $shareContact = false): CounselingAppointment
     {
         $start = $start->setTimezone(config('app.timezone'));
         abort_unless($member->isMember() && $member->isActive(), 403);
         $share = array_values(array_intersect($share, array_keys(CounselingService::SCOPES)));
 
         try {
-            $appointment = DB::transaction(function () use ($member, $counselor, $method, $start, $topic, $note, $share) {
+            $appointment = DB::transaction(function () use ($member, $counselor, $method, $start, $topic, $note, $share, $shareContact) {
                 User::lockForUpdate()->findOrFail($member->id);
                 $counselor = $this->lockProvider($counselor->counseling_center_id, $counselor->id, $method);
 
@@ -75,6 +75,7 @@ class AppointmentService
                 $appointment = CounselingAppointment::forceCreate([
                     'member_id' => $member->id, 'counseling_center_id' => $counselor->counseling_center_id, 'counselor_id' => $counselor->id,
                     'counseling_case_id' => $case?->id, 'method' => $method, 'starts_at' => $start, 'ends_at' => $end,
+                    'contact_shared_at' => $shareContact ? now() : null,
                     'status' => A::Pending, 'topic' => $topic, 'member_note' => filled($note) ? mb_substr(trim($note), 0, 1000) : null,
                     'location_text' => $config->locationText(),
                     'active_slot' => CounselingAppointment::slotKey($counselor->id, $start),
@@ -87,7 +88,7 @@ class AppointmentService
             throw new InvalidArgumentException('slot');
         }
 
-        $this->audit->log('counseling.appointment_booked', $appointment, ['counselor' => $counselor->id, 'method' => $method->value, 'shared' => $share], $member);
+        $this->audit->log('counseling.appointment_booked', $appointment, ['counselor' => $counselor->id, 'method' => $method->value, 'shared' => $share, 'contact_shared' => $shareContact], $member);
         $this->notify->bookingHandlers($appointment, 'درخواست نوبت تازه برای '.$counselor->displayName().': '.$appointment->when().'.', 'center_new_booking');
 
         return $appointment;
@@ -277,6 +278,26 @@ class AppointmentService
         return $user->can('counseling.manage')
             || $this->access->belongsTo($user, $appointment->counseling_center_id)
             || ($appointment->counselor->user_id !== null && $appointment->counselor->user_id === $user->id);
+    }
+
+    /** A booking contact is separate from case access and meeting participation. */
+    public function canSeeContact(User $viewer, CounselingAppointment $appointment): bool
+    {
+        return $appointment->contact_shared_at !== null && $appointment->contactWindowOpen()
+            && $this->access->belongsTo($viewer, $appointment->counseling_center_id, 'manage')
+            && $appointment->center->isOperational() && $appointment->member->isActive()
+            && $appointment->member->mobile_verified_at !== null;
+    }
+
+    public function setContactSharing(User $member, int $id, bool $share): void
+    {
+        DB::transaction(function () use ($member, $id, $share) {
+            $appointment = CounselingAppointment::where('member_id', $member->id)->lockForUpdate()->findOrFail($id);
+            abort_unless($member->isMember() && $member->isActive() && $appointment->contactWindowOpen(), 403);
+            abort_if($share && ! $member->mobile_verified_at, 403);
+            $appointment->forceFill(['contact_shared_at' => $share ? now() : null])->save();
+            $this->audit->log('counseling.contact_sharing_changed', $appointment, ['shared' => $share], $member);
+        });
     }
 
     /** Meeting details are shown only for confirmed appointments, to their participants. */

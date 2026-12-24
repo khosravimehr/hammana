@@ -47,6 +47,11 @@
                         <div class="min-w-0">
                             <p class="font-bold text-stone-900">{{ $a->when() }}</p>
                             <p class="text-sm text-stone-600">{{ $a->counselor->displayName() }} · {{ $a->method->label() }} · مراجع: {{ $a->member->fullName() }}</p>
+                            @if ($appointmentService->canSeeContact(auth()->user(), $a))
+                                <p class="mt-1 text-sm">شماره تماس مراجع:
+                                    <a class="inline-block font-semibold text-brand-700 underline" href="tel:{{ $a->member->mobile }}" dir="ltr">{{ $a->member->mobile }}</a>
+                                </p>
+                            @endif
                             @if ($a->topic)<p class="text-sm text-stone-500">موضوع: {{ $a->topic->label() }}</p>@endif
                             @if ($a->member_note)<p class="mt-1 text-sm leading-7 text-stone-600">«{{ $a->member_note }}»</p>@endif
                             @if ($a->cancel_reason && in_array($a->status->value, ['cancelled', 'rejected'], true))<p class="mt-1 text-xs text-stone-500">دلیل: {{ $a->cancel_reason }}</p>@endif

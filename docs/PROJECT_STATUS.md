@@ -1,5 +1,11 @@
 # Takeover audit · 2026-12-19
 
+Family summaries now include accepted and active incoming introductions after the original reply deadline. Verified the local family page renders the expected requester without their mobile number.
+
+2026-12-24 · Family access restored to read-only. The introductions section shows five limited fields for eligible pending incoming requests. Tests cover permissions, expiry, blocked senders, revocation and privacy.
+
+2026-12-24 · Counseling contact visibility implemented and checked with 25 counseling tests and 193 assertions. Local preview migration verified. Browser behavior unverified.
+
 2026-12-24 · Introduction credit transfer in My Credits, verified through Livewire and SQLite. Includes SMS authorization, bilateral blocks, paired transfer history, original expiry, notifications and audit. Live delivery and simultaneous MySQL operations remain unverified.
 
 2026-12-24 · User management offers independent manual and provider checks for national identity and mobile ownership. Livewire and simulated Zohal HTTP tests cover both adapters, mixed methods, missing credentials, permissions, timeouts and duplicate actions. No live external calls were made.

@@ -8,6 +8,8 @@ use App\Modules\Family\Livewire\FamilyJoin;
 use App\Modules\Family\Models\FamilyParticipant;
 use App\Modules\Family\Models\FamilyPermissionEvent;
 use App\Modules\Family\Services\FamilyService;
+use App\Modules\Introductions\Models\IntroductionRequest;
+use App\Modules\Members\Services\RelationshipService;
 use App\Modules\Members\Models\ProfilePhoto;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -27,6 +29,70 @@ class FamilyTest extends TestCase
             ->assertRedirect(route('family.index'));
 
         return User::where('mobile', $mobile)->firstOrFail();
+    }
+
+    public function test_only_authorized_relatives_see_a_limited_incoming_profile(): void
+    {
+        $member = $this->completeMember();
+        $sender = $this->completeMember(['first_name' => 'آرشام', 'last_name' => 'شریفیان'], 'male');
+        $sender->profile->update(['bio' => 'متن خصوصی فرستنده']);
+        $relative = $this->join($this->invite($member, sections: ['introductions']));
+        $grant = FamilyParticipant::sole();
+        $service = app(FamilyService::class);
+        $request = IntroductionRequest::create(['sender_id' => $sender->id, 'recipient_id' => $member->id, 'expires_at' => now()->addDay()]);
+        $outgoing = $this->completeMember(['first_name' => 'کیارش'], 'male');
+        IntroductionRequest::create(['sender_id' => $member->id, 'recipient_id' => $outgoing->id, 'expires_at' => now()->addDay()]);
+        $this->actingAs($relative)->get('/family')->assertOk()->assertSee('آرشام')->assertSee('تهران')
+            ->assertSee($sender->profile->education->label())->assertSee($sender->profile->marital_status->label())
+            ->assertDontSee('کیارش')->assertDontSee('شریفیان')->assertDontSee($sender->mobile)
+            ->assertDontSee('متن خصوصی فرستنده')->assertDontSee($sender->profile->public_id)
+            ->assertDontSee('دیدار خانوادگی');
+        $this->assertSame(['first_name', 'age', 'city', 'education', 'marital_status'], array_keys($service->incomingProfiles($relative, $grant->id)[0]));
+        $this->assertSame([], $service->incomingProfiles($this->member(), $grant->id));
+        $service->updatePermissions($grant, $member, ['profile']);
+        $this->get('/family')->assertDontSee('آرشام');
+        $service->updatePermissions($grant, $member, ['introductions']);
+        $request->forceFill(['status' => 'rejected'])->save();
+        $this->get('/family')->assertDontSee('آرشام');
+        $request->forceFill(['status' => 'pending'])->save();
+        $service->revoke($grant, $member);
+        $this->get('/family')->assertDontSee('آرشام');
+    }
+
+    public function test_accepted_incoming_sender_stays_visible_beyond_reply_deadline_until_introduction_ends(): void
+    {
+        $member = $this->completeMember();
+        $relative = $this->join($this->invite($member, sections: ['introductions']));
+        $sender = $this->completeMember(['first_name' => 'آرشام'], 'male');
+        $other = $this->completeMember(['first_name' => 'کیارش'], 'male');
+        $incoming = IntroductionRequest::forceCreate([
+            'sender_id' => $sender->id, 'recipient_id' => $member->id,
+            'status' => 'accepted', 'expires_at' => now()->subDay(),
+        ]);
+        IntroductionRequest::forceCreate([
+            'sender_id' => $member->id, 'recipient_id' => $other->id,
+            'status' => 'accepted', 'expires_at' => now()->addDay(),
+        ]);
+        $this->actingAs($relative)->get('/family')->assertOk()->assertSee('خلاصه پروفایل فرستندگان')
+            ->assertSee('آرشام')->assertDontSee('کیارش')->assertDontSee($sender->mobile);
+        $incoming->forceFill(['status' => 'withdrawn'])->save();
+        $this->get('/family')->assertDontSee('آرشام')->assertSee('پروفایل قابل نمایشی');
+    }
+
+    public function test_expired_suspended_and_blocked_senders_are_hidden_from_family(): void
+    {
+        $member = $this->completeMember();
+        $relative = $this->join($this->invite($member, sections: ['introductions']));
+        $sender = $this->completeMember(['first_name' => 'آرشام'], 'male');
+        $request = IntroductionRequest::create(['sender_id' => $sender->id, 'recipient_id' => $member->id, 'expires_at' => now()->subMinute()]);
+        $this->actingAs($relative)->get('/family')->assertOk()->assertDontSee('آرشام');
+        $request->update(['expires_at' => now()->addDay()]);
+        $sender->forceFill(['status' => 'suspended'])->save();
+        $this->get('/family')->assertDontSee('آرشام');
+        $sender->forceFill(['status' => 'active'])->save();
+        $this->get('/family')->assertSee('آرشام');
+        app(RelationshipService::class)->block($sender, $relative->id);
+        $this->get('/family')->assertDontSee('آرشام');
     }
 
     public function test_member_invites_with_chosen_sections(): void

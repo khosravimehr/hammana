@@ -87,7 +87,7 @@ class CounselorBooking extends Component
 
         try {
             $appointments->book(Auth::user(), $this->counselor(), ConsultationMethod::from($this->method), CarbonImmutable::parse($this->slot),
-                CaseTopic::from($this->topic), $this->note, $this->share);
+                CaseTopic::from($this->topic), $this->note, $this->share, shareContact: true);
         } catch (InvalidArgumentException $e) {
             $this->error = match ($e->getMessage()) {
                 'slot' => 'این زمان همین حالا گرفته شد یا دیگر در دسترس نیست. لطفاً زمان دیگری انتخاب کنید.',
